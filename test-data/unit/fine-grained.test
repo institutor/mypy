@@ -12006,3 +12006,20 @@ a.py:4: note:         def meth(self) -> int
 a.py:4: note:     Got:
 a.py:4: note:         def meth(self) -> str
 ==
+
+[case testTypeFormParameterChangeInDaemon]
+from provider import accepts_int_type
+accepts_int_type("int")
+[file provider.py]
+from typing_extensions import TypeForm
+
+def accepts_int_type(typ: TypeForm[int]) -> None: pass
+[file provider.py.2]
+from typing_extensions import TypeForm
+
+def accepts_int_type(typ: type[int]) -> None: pass
+[builtins fixtures/primitives.pyi]
+[typing fixtures/typing-full.pyi]
+[out]
+==
+main:2: error: Argument 1 to "accepts_int_type" has incompatible type "str"; expected "type[int]"
